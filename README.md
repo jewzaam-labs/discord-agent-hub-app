@@ -1,5 +1,7 @@
 # discord-agent-hub-app
 
+[![test](https://github.com/jewzaam-labs/discord-agent-hub-app/actions/workflows/test.yml/badge.svg)](https://github.com/jewzaam-labs/discord-agent-hub-app/actions/workflows/test.yml) [![quality](https://github.com/jewzaam-labs/discord-agent-hub-app/actions/workflows/quality.yml/badge.svg)](https://github.com/jewzaam-labs/discord-agent-hub-app/actions/workflows/quality.yml)
+
 Windows desktop shell for the [discord-agent-hub](https://github.com/jewzaam-labs/discord-agent-hub) board: its own window and taskbar entry, a tray icon with an unread badge, and toast notifications.
 
 ## Overview
@@ -19,12 +21,12 @@ Needs [discord-agent-hub](https://github.com/jewzaam-labs/discord-agent-hub) wit
 Requires .NET 10 SDK and the WebView2 runtime.
 
 ```bash
-make publish    # publish/DiscordAgentHubApp.exe (framework-dependent, needs the .NET 10 desktop runtime)
+make install    # publish/DiscordAgentHubApp.exe (framework-dependent, needs the .NET 10 desktop runtime)
 ```
 
 ## Usage
 
-The board URL is, in order: `--url <url>`, `"url"` in `%APPDATA%\discord-agent-hub-app\config.json`, or `board.origin` of the hub's own `%APPDATA%\discord-agent-hub\config.json` (when the hub runs on the same machine). Only `https`, or `http` on loopback.
+The board URL is, in order: `--url <url>`, `"url"` in `%APPDATA%\discord-agent-hub-app\config.json`, or `board.origin` of the hub's own `%APPDATA%\discord-agent-hub\config.json` (when the hub runs on the same machine). Only `https`, or `http` on loopback. Do not put credentials in the URL: command-line arguments show in process listings.
 
 ```bash
 DiscordAgentHubApp.exe [--url https://hub.example:8443]
@@ -36,10 +38,11 @@ The sign-in session and WebView2 profile live in `%LOCALAPPDATA%\discord-agent-h
 
 ```bash
 make help    # targets
-make check   # locked build (warnings are errors) and logic tests
+make check   # format check, locked build (warnings are errors) and unit tests
+make format  # rewrite sources with dotnet format
 ```
 
-Pure logic (message parsing, origin check, URL resolution, toast text) is in `src/Logic.cs` and tested by the dependency-free console project in `tests/`. UI code (`MainForm.cs`, `Badge.cs`) is verified by running the app against the hub's `testkit/dev-main.ts`.
+The pure logic (message parsing, origin check, URL resolution, toast text) is unit tested with xUnit. The window and tray code is verified by running the app against the hub's dev entry. Errors are logged to `%LOCALAPPDATA%discord-agent-hub-appapp.log`.
 
 ## Limits
 
