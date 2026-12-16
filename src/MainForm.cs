@@ -41,7 +41,17 @@ sealed class MainForm : Form
         waiter.Tick += (_, _) => { if (surface.WaitOne(0)) Surface(); };
         waiter.Start();
 
-        Load += async (_, _) => await InitWeb();
+        Load += async (_, _) =>
+        {
+            try { await InitWeb(); }
+            catch (Exception ex) when (ex is WebView2RuntimeNotFoundException or IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
+            {
+                // fresh machines often lack the WebView2 runtime: say so instead of leaving a tray icon with an empty window
+                MessageBox.Show("The board window could not start: " + ex.Message, Title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _quit = true;
+                Close();
+            }
+        };
     }
 
     async Task InitWeb()
@@ -106,14 +116,24 @@ sealed class MainForm : Form
     static void External(string uri)
     {
         if (Uri.TryCreate(uri, UriKind.Absolute, out var u) && (u.Scheme == "http" || u.Scheme == "https"))
-            Process.Start(new ProcessStartInfo(u.AbsoluteUri) { UseShellExecute = true });
+        {
+            try { Process.Start(new ProcessStartInfo(u.AbsoluteUri) { UseShellExecute = true }); }
+            catch (System.ComponentModel.Win32Exception) { } // no default browser: the link just does nothing
+        }
     }
 
     static void SetAutostart(bool on)
     {
-        using var k = Registry.CurrentUser.OpenSubKey(RunKey, true);
-        if (on) k?.SetValue(RunName, $"\"{Environment.ProcessPath}\"");
-        else k?.DeleteValue(RunName, false);
+        try
+        {
+            using var k = Registry.CurrentUser.OpenSubKey(RunKey, true);
+            if (on) k?.SetValue(RunName, $"\"{Environment.ProcessPath}\"");
+            else k?.DeleteValue(RunName, false);
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            MessageBox.Show("Could not change the startup entry: " + ex.Message, Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e)

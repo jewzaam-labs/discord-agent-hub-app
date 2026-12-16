@@ -27,5 +27,10 @@ static class Program
         Application.Run(new MainForm(url, surface));
     }
 
-    static string? ReadOrNull(string path) => File.Exists(path) ? File.ReadAllText(path) : null;
+    // another application's config can be locked or changing while we start: treat it as absent
+    static string? ReadOrNull(string path)
+    {
+        try { return File.ReadAllText(path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+    }
 }
