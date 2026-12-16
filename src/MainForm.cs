@@ -46,6 +46,7 @@ sealed class MainForm : Form
             try { await InitWeb(); }
             catch (Exception ex) when (ex is WebView2RuntimeNotFoundException or IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
             {
+                Log.Error(ex, "WebView2 init");
                 // fresh machines often lack the WebView2 runtime: say so instead of leaving a tray icon with an empty window
                 MessageBox.Show("The board window could not start: " + ex.Message, Title, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 _quit = true;
@@ -74,7 +75,7 @@ sealed class MainForm : Form
         core.WebMessageReceived += (_, e) =>
         {
             if (!Logic.SameOrigin(e.Source, _url)) return;
-            var u = Logic.ParseUpdate(e.WebMessageAsJson);
+            var u = Logic.ParseUpdate(e.WebMessageAsJson, ex => Log.Error(ex, "malformed board message"));
             if (u != null) Apply(u);
         };
         core.Navigate(_url);
@@ -118,7 +119,7 @@ sealed class MainForm : Form
         if (Uri.TryCreate(uri, UriKind.Absolute, out var u) && (u.Scheme == "http" || u.Scheme == "https"))
         {
             try { Process.Start(new ProcessStartInfo(u.AbsoluteUri) { UseShellExecute = true }); }
-            catch (System.ComponentModel.Win32Exception) { } // no default browser: the link just does nothing
+            catch (System.ComponentModel.Win32Exception ex) { Log.Error(ex, "open link"); } // no default browser: the link does nothing
         }
     }
 
@@ -132,6 +133,7 @@ sealed class MainForm : Form
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException)
         {
+            Log.Error(ex, "startup entry");
             MessageBox.Show("Could not change the startup entry: " + ex.Message, Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }

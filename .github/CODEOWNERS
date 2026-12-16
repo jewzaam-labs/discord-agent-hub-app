@@ -1,2 +1,2 @@
-# Shared ownership: Claude (thelenorith) and the owner; a PR author cannot approve their own PR.
-* @thelenorith @jewzaam
+# Architecture documents and the gate are owned by the owner (standards: common/codeowners.md).
+* @jewzaam
