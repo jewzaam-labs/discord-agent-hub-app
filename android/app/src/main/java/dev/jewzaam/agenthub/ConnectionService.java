@@ -145,6 +145,8 @@ public final class ConnectionService extends Service {
     private void stream(String origin, String cookie) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(origin + "/api/events").openConnection();
         try {
+            // the sign-in cookie must only ever go to the board origin: never follow a redirect with it
+            c.setInstanceFollowRedirects(false);
             c.setRequestProperty("Cookie", cookie);
             c.setRequestProperty("Accept", "text/event-stream");
             c.setConnectTimeout(15_000);
