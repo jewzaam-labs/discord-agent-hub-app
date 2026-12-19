@@ -41,7 +41,9 @@ public final class ConnectionService extends Service {
         super.onCreate();
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel(CH_STATUS, "Connection", NotificationManager.IMPORTANCE_MIN));
-        nm.createNotificationChannel(new NotificationChannel(CH_ALERTS, "Threads", NotificationManager.IMPORTANCE_HIGH));
+        NotificationChannel alerts = new NotificationChannel(CH_ALERTS, "Threads", NotificationManager.IMPORTANCE_HIGH);
+        alerts.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
+        nm.createNotificationChannel(alerts);
     }
 
     @Override
@@ -192,6 +194,13 @@ public final class ConnectionService extends Service {
                 .setContentText(n.body)
                 .setContentIntent(open)
                 .setAutoCancel(true)
+                // thread names and counts stay off a locked screen
+                .setVisibility(Notification.VISIBILITY_PRIVATE)
+                .setPublicVersion(new Notification.Builder(this, CH_ALERTS)
+                        .setSmallIcon(R.drawable.ic_notify)
+                        .setContentTitle("Agent Hub")
+                        .setContentText("New activity")
+                        .build())
                 .build());
     }
 }

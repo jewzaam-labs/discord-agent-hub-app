@@ -4,5 +4,5 @@
     <string name="board_url">Board URL</string>
     <string name="open">Open</string>
     <string name="need_https">Enter an https URL</string>
-    <string name="cannot_reach">Cannot reach the board: %1$s</string>
+    <string name="cannot_reach">Cannot reach the board: %1$s. Your sign-in is kept: tap Open to try again.</string>
 </resources>
