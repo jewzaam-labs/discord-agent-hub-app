@@ -18,7 +18,9 @@
 `make android-install   # signed release APK (see below)
 `\`\`\`
 `
-`A release APK is signed when \`AGENTHUB_KEYSTORE\` (path) and \`AGENTHUB_KEYSTORE_PASSWORD\` are set (key alias \`agenthub\`); keep the keystore out of the repository. Install the APK by copying it to the phone and opening it (allow installs from that source once). The phone needs Tailscale to reach the board.
+`A release APK is signed when \`AGENTHUB_KEYSTORE\` (path) and \`AGENTHUB_KEYSTORE_PASSWORD\` are set (key alias \`agenthub\`); keep the keystore out of the repository. The `android` workflow builds it in GitHub Actions: every push to main and every pull request that touches `android/` runs tests and lint and uploads the APK as an artifact; pushing a tag `android-v<version>` publishes a signed APK as a GitHub release. Signing needs two repository secrets, `AGENTHUB_KEYSTORE_B64` (the keystore, base64) and `AGENTHUB_KEYSTORE_PASSWORD`; without them (and on fork pull requests) the APK is unsigned and cannot be installed.
+
+Install the APK by copying it to the phone and opening it (allow installs from that source once). The phone needs Tailscale to reach the board.
 `
 `## Limits
 `
