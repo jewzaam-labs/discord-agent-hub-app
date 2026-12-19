@@ -82,8 +82,16 @@ public final class BoardActivity extends Activity {
         else moveTaskToBack(true);
     }
 
-    private void showSetup(String error) {
+    private void releaseWeb() {
         loaded = false;
+        if (web == null) return;
+        if (web.getParent() instanceof ViewGroup) ((ViewGroup) web.getParent()).removeView(web); // destroy() wants it detached
+        web.destroy();
+        web = null;
+    }
+
+    private void showSetup(String error) {
+        releaseWeb();
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
@@ -120,7 +128,7 @@ public final class BoardActivity extends Activity {
             showSetup(getString(R.string.need_https));
             return;
         }
-        loaded = false;
+        releaseWeb();
         web = new WebView(this);
         WebSettings s = web.getSettings();
         // the board is a web app and needs script; navigation is limited to the board origin above
@@ -157,7 +165,8 @@ public final class BoardActivity extends Activity {
 
             @Override
             public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
-                if (r.isForMainFrame()) showSetup(getString(R.string.cannot_reach, e.getDescription()));
+                // not from inside the WebView's own callback: showSetup destroys it
+                if (r.isForMainFrame()) v.post(() -> showSetup(getString(R.string.cannot_reach, e.getDescription())));
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
