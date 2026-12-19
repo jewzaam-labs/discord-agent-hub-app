@@ -132,14 +132,16 @@ public final class ConnectionService extends Service {
     }
 
     /** CookieManager is main-thread friendly: ask it there and wait. */
-    private String cookieFor(String origin) throws InterruptedException {
+    private String cookieFor(String origin) throws InterruptedException, java.io.IOException {
         AtomicReference<String> out = new AtomicReference<>();
         CountDownLatch done = new CountDownLatch(1);
         new Handler(Looper.getMainLooper()).post(() -> {
             out.set(CookieManager.getInstance().getCookie(origin));
             done.countDown();
         });
-        return done.await(5, TimeUnit.SECONDS) ? out.get() : null;
+        // a timeout is not a missing sign-in: log it and let run() reconnect with backoff
+        if (!done.await(5, TimeUnit.SECONDS)) throw new java.io.IOException("cookie lookup timed out");
+        return out.get();
     }
 
     private static final class SignInException extends Exception {}
