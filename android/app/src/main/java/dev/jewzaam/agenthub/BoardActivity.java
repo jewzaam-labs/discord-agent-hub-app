@@ -66,6 +66,11 @@ public final class BoardActivity extends Activity {
     protected void onResume() {
         super.onResume();
         foreground = true;
+        startConnection();
+    }
+
+    /** Starts the notification service once a board URL is saved: on resume and right after the first-run setup. */
+    private void startConnection() {
         if (Config.url(this) != null) startForegroundService(new Intent(this, ConnectionService.class));
     }
 
@@ -114,6 +119,7 @@ public final class BoardActivity extends Activity {
                 return;
             }
             Config.setUrl(this, o);
+            startConnection();
             showBoard(o);
         });
         box.addView(label, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
