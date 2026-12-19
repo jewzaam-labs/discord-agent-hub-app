@@ -1,0 +1,52 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace = 'dev.jewzaam.agenthub'
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = 'dev.jewzaam.agenthub'
+        minSdk = 26
+        // 34: no forced edge-to-edge and the legacy back button path, which keeps the WebView screen code small
+        targetSdk = 34
+        versionCode = 1
+        versionName = '0.1.0'
+    }
+
+    signingConfigs {
+        release {
+            // Local release signing: AGENTHUB_KEYSTORE (path), AGENTHUB_KEYSTORE_PASSWORD. Without them the release build is unsigned.
+            def ks = System.getenv('AGENTHUB_KEYSTORE')
+            if (ks) {
+                storeFile = file(ks)
+                storePassword = System.getenv('AGENTHUB_KEYSTORE_PASSWORD')
+                keyAlias = 'agenthub'
+                keyPassword = System.getenv('AGENTHUB_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (System.getenv('AGENTHUB_KEYSTORE')) signingConfig = signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError = true
+        // version nags are not defects, and the user CA is the point of the network security config (the hub's private CA)
+        disable 'OldTargetApi', 'AndroidGradlePluginVersion', 'GradleDependency', 'NewerVersionAvailable', 'AcceptsUserCertificates', 'DataExtractionRules'
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20260814'
+}
