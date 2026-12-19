@@ -1,5 +1,5 @@
 # Quality gate: formatting, a locked build with warnings as errors, then the unit tests.
-.PHONY: check help clean format run install test-format test-build test-unit
+.PHONY: check help clean format run install test-format test-build test-unit android-test android-install
 
 check: test-format test-build test-unit  ## Run full quality gate (default)
 
@@ -29,3 +29,9 @@ test-build:  ## Locked build, warnings are errors
 
 test-unit:  ## Unit tests with coverage (run after test-build)
 	dotnet test DiscordAgentHubApp.sln --no-build --verbosity normal --collect:"XPlat Code Coverage"
+
+android-test:  ## Android: unit tests and lint (needs JDK 17, the Android SDK and Gradle; see android/README.md)
+	cd android && ./gradlew --no-daemon testDebugUnitTest lintDebug
+
+android-install:  ## Android: build the release APK to android/app/build/outputs/apk/release/
+	cd android && ./gradlew --no-daemon assembleRelease

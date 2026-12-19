@@ -16,6 +16,8 @@ A WinForms host around WebView2 (Evergreen runtime, shipped with Edge) that load
 
 Needs [discord-agent-hub](https://github.com/jewzaam-labs/discord-agent-hub) with the `host.js` board bridge. In a plain browser the bridge does nothing.
 
+An Android version lives in [android/](android/README.md).
+
 ## Installation
 
 Requires .NET 10 SDK and the WebView2 runtime.
