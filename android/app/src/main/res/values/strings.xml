@@ -5,4 +5,5 @@
     <string name="open">Open</string>
     <string name="need_https">Enter an https URL</string>
     <string name="cannot_reach">Cannot reach the board: %1$s. Your sign-in is kept: tap Open to try again.</string>
+    <string name="cert_not_trusted">The board\'s certificate is not trusted by this phone. Install the hub CA certificate (Settings &gt; Security &gt; Encryption &amp; credentials &gt; Install a certificate &gt; CA certificate), then tap Open.</string>
 </resources>
