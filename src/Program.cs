@@ -8,6 +8,9 @@ static class Program
     static int Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
+        // fatal failures leave a trace in app.log, then the process ends
+        Application.ThreadException += (_, e) => { Log.Error(e.Exception, "unhandled UI exception"); Environment.Exit(1); };
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Error(e.ExceptionObject as Exception ?? new InvalidOperationException(e.ExceptionObject?.ToString()), "unhandled exception");
         using var mutex = new Mutex(true, @"Local\DiscordAgentHubApp", out var first);
         using var surface = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\DiscordAgentHubApp.Show");
         if (!first)
@@ -16,8 +19,9 @@ static class Program
             return 0;
         }
         var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        var url = Logic.ResolveUrl(args, ReadOrNull(Path.Combine(appData, "discord-agent-hub-app", "config.json")),
-            ReadOrNull(Path.Combine(appData, "discord-agent-hub", "config.json")),
+        Action<Exception> readError = ex => Log.Error(ex, "cannot read config.json");
+        var url = Logic.ResolveUrl(args, Logic.ReadOrNull(Path.Combine(appData, "discord-agent-hub-app", "config.json"), readError),
+            Logic.ReadOrNull(Path.Combine(appData, "discord-agent-hub", "config.json"), readError),
             ex => Log.Error(ex, "malformed config.json"));
         if (url == null)
         {
@@ -27,16 +31,5 @@ static class Program
         }
         Application.Run(new MainForm(url, surface));
         return 0;
-    }
-
-    // another application's config can be locked or changing while we start: treat it as absent
-    static string? ReadOrNull(string path)
-    {
-        try { return File.ReadAllText(path); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Log.Error(ex, "cannot read " + path);
-            return null;
-        }
     }
 }

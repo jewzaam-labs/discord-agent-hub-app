@@ -128,3 +128,36 @@ public class BalloonTests
         Logic.Balloon(many).Body.Split('\n').Should().HaveCount(4);
     }
 }
+
+public class ReadOrNullTests
+{
+    [Fact]
+    public void ReadOrNull_ReturnsNullWithoutReportingForAMissingFile()
+    {
+        var errors = new List<Exception>();
+        Logic.ReadOrNull(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "config.json"), errors.Add).Should().BeNull();
+        errors.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void ReadOrNull_ReportsALockedFile()
+    {
+        var f = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".json");
+        var errors = new List<Exception>();
+        try
+        {
+            using (new FileStream(f, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+                Logic.ReadOrNull(f, errors.Add).Should().BeNull();
+            errors.Should().ContainSingle();
+        }
+        finally { File.Delete(f); }
+    }
+
+    [Fact]
+    public void ReadOrNull_ReadsAnExistingFile()
+    {
+        var f = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".json");
+        File.WriteAllText(f, "{}");
+        try { Logic.ReadOrNull(f).Should().Be("{}"); } finally { File.Delete(f); }
+    }
+}

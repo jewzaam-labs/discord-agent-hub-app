@@ -29,6 +29,15 @@ public static class Logic
         catch (JsonException ex) { onError?.Invoke(ex); return null; }
     }
 
+    /// <summary>File text, or null when the file is absent (expected) or unreadable (logged through <paramref name="onError"/>).
+    /// Another application's config can be locked or changing while we start: treat it as absent.</summary>
+    public static string? ReadOrNull(string path, Action<Exception>? onError = null)
+    {
+        try { return File.ReadAllText(path); }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException) { return null; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { onError?.Invoke(ex); return null; }
+    }
+
     static string? Str(JsonElement e, string name) =>
         e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 
