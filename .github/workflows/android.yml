@@ -7,6 +7,7 @@ on:
   pull_request:
     branches: [main]
     paths: ['android/**', '.github/workflows/android.yml']
+  merge_group:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -27,7 +28,7 @@ jobs:
           cache: gradle
       - name: Unit tests and lint
         working-directory: android
-        run: ./gradlew --no-daemon testDebugUnitTest lintDebug
+        run: make -C .. android-test
       # Signed with the keystore secrets when they exist (not on fork pull requests); otherwise an unsigned APK that only proves the build.
       - name: Build release APK
         working-directory: android
@@ -40,6 +41,10 @@ jobs:
             export AGENTHUB_KEYSTORE="$RUNNER_TEMP/agenthub.jks"
             echo "signed=true" >> "$GITHUB_ENV"
           else
+            if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+              echo "::error::tag build without signing secrets: the release needs a signed APK"
+              exit 1
+            fi
             echo "::notice::no signing secrets: the APK is unsigned and cannot be installed"
             echo "signed=false" >> "$GITHUB_ENV"
           fi
