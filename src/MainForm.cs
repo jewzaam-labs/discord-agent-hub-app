@@ -29,8 +29,8 @@ sealed class MainForm : Form
 
         var menu = new ContextMenuStrip();
         menu.Items.Add("Show", null, (_, _) => Surface());
-        _autostart.Checked = Registry.CurrentUser.OpenSubKey(RunKey)?.GetValue(RunName) != null;
-        _autostart.Click += (_, _) => SetAutostart(_autostart.Checked);
+        _autostart.Checked = IsAutostart();
+        _autostart.Click += (_, _) => { SetAutostart(_autostart.Checked); _autostart.Checked = IsAutostart(); }; // show what the registry holds, not what was clicked
         menu.Items.Add(_autostart);
         menu.Items.Add("Quit", null, (_, _) => { _quit = true; Close(); });
         _tray.ContextMenuStrip = menu;
@@ -44,7 +44,7 @@ sealed class MainForm : Form
         Load += async (_, _) =>
         {
             try { await InitWeb(); }
-            catch (Exception ex) when (ex is WebView2RuntimeNotFoundException or IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
+            catch (Exception ex)
             {
                 Log.Error(ex, "WebView2 init");
                 // fresh machines often lack the WebView2 runtime: say so instead of leaving a tray icon with an empty window
@@ -123,13 +123,19 @@ sealed class MainForm : Form
         }
     }
 
+    static bool IsAutostart()
+    {
+        using var k = Registry.CurrentUser.OpenSubKey(RunKey);
+        return k?.GetValue(RunName) != null;
+    }
+
     static void SetAutostart(bool on)
     {
         try
         {
-            using var k = Registry.CurrentUser.OpenSubKey(RunKey, true);
-            if (on) k?.SetValue(RunName, $"\"{Environment.ProcessPath}\"");
-            else k?.DeleteValue(RunName, false);
+            using var k = Registry.CurrentUser.CreateSubKey(RunKey, true);
+            if (on) k.SetValue(RunName, $"\"{Environment.ProcessPath}\"");
+            else k.DeleteValue(RunName, false);
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException)
         {
