@@ -115,7 +115,7 @@ public final class ConnectionService extends Service {
                     return;
                 }
             } catch (Exception e) {
-                Log.w(TAG, "event stream: " + e);
+                Log.w(TAG, "event stream", e);
                 setStatus("Reconnecting");
                 try {
                     sleep(backoff);
@@ -183,7 +183,7 @@ public final class ConnectionService extends Service {
                 setStatus(r.total == 0 ? "Connected" : "Connected, " + r.total + " unread");
             }
         } catch (org.json.JSONException e) {
-            Log.w(TAG, "bad state event: " + e);
+            Log.w(TAG, "bad state event", e);
         }
     }
 
