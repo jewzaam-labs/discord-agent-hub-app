@@ -10,6 +10,7 @@ import android.net.Uri;
 import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.ViewGroup;
 import android.webkit.PermissionRequest;
@@ -173,6 +174,7 @@ public final class BoardActivity extends Activity {
 
             @Override
             public void onReceivedSslError(WebView v, SslErrorHandler h, SslError e) {
+                Log.w("AgentHub", "TLS error " + e.getPrimaryError() + " for host " + Uri.parse(e.getUrl()).getHost()); // no query: it may carry session state
                 h.cancel(); // never proceed: an untrusted certificate must not load
                 // not from inside the WebView's own callback: showSetup destroys it
                 if (Config.sameOrigin(e.getUrl(), origin)) v.post(() -> showSetup(getString(R.string.cert_not_trusted)));
@@ -181,6 +183,7 @@ public final class BoardActivity extends Activity {
             @Override
             public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 // not from inside the WebView's own callback: showSetup destroys it
+                if (r.isForMainFrame()) Log.w("AgentHub", "load error " + e.getErrorCode() + " " + e.getDescription() + " for host " + r.getUrl().getHost());
                 if (r.isForMainFrame()) v.post(() -> showSetup(getString(R.string.cannot_reach, e.getDescription())));
             }
         });
@@ -192,6 +195,7 @@ public final class BoardActivity extends Activity {
                 try {
                     startActivityForResult(p.createIntent(), REQ_FILE);
                 } catch (Exception e) {
+                    Log.w("AgentHub", "file chooser", e);
                     fileCallback = null;
                     return false;
                 }
