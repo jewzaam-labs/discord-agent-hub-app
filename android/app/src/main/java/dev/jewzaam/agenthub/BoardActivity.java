@@ -90,8 +90,14 @@ public final class BoardActivity extends Activity {
         else moveTaskToBack(true);
     }
 
+    private void denyMic() {
+        if (micRequest != null) micRequest.deny();
+        micRequest = null;
+    }
+
     private void releaseWeb() {
         loaded = false;
+        denyMic();
         if (web == null) return;
         if (web.getParent() instanceof ViewGroup) ((ViewGroup) web.getParent()).removeView(web); // destroy() wants it detached
         web.destroy();
@@ -213,6 +219,7 @@ public final class BoardActivity extends Activity {
                 if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
                     r.grant(new String[] {PermissionRequest.RESOURCE_AUDIO_CAPTURE});
                 } else {
+                    denyMic();
                     micRequest = r;
                     requestPermissions(new String[] {Manifest.permission.RECORD_AUDIO}, REQ_PERMS + 1);
                 }
@@ -250,6 +257,7 @@ public final class BoardActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        denyMic();
         if (web != null) web.destroy();
         super.onDestroy();
     }
